@@ -162,3 +162,4 @@ dialog::backdrop { background: rgb(33 16 74 / 0.94); }
 }
 
 @media (max-height: 700px) { .scene { padding-top: 46px; padding-bottom: 18px; gap: 11px; } .todo { gap: 6px; } }
+@media (max-height: 700px) and (max-width: 699px) { .fruits { width: min(100%, 360px, 42dvh); } }

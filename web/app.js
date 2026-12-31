@@ -144,8 +144,9 @@ function table() {
   foot.append(go);
   const seen = new Set();
 
+  // Always in order: any closed fruit opens the next one in the story, starting from the first.
   const slots = t.items.map((item, i) => {
-    const b = button("", null, () => open(i), null);
+    const b = button("", null, () => open(seen.has(i) ? i : seen.size), null);
     b.innerHTML = fruit(item.fruit);
     b.setAttribute("aria-label", `${i + 1}: ${item.fruit}`);
     grid.append(b);
@@ -169,11 +170,8 @@ function table() {
       disc.append(img);
     } else disc.append(...bubbles(item.say));
     const acts = el("div", "row");
-    const left = t.items.map((_, k) => k).filter((k) => !seen.has(k));
-    // The next one she hasn't opened, going around the table.
-    const following = left.find((k) => k > i) ?? left[0];
-    if (following !== undefined) {
-      acts.append(button("go", `${t.next} (${seen.size}/12)`, () => open(following), null),
+    if (seen.size < t.items.length) {
+      acts.append(button("go", `${t.next} (${seen.size}/12)`, () => open(seen.size), null),
         button("quiet", t.close, () => box.close(), "back"));
     } else {
       acts.append(button("go", t.close, () => box.close(), "chord"));

@@ -13,7 +13,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  bytesToBase64, decryptBytes, encryptBytes, isSecret, keyFromSecret, newSecret,
+  base64ToBytes, bytesToBase64, decryptBytes, encryptBytes, isSecret, keyFromSecret, newSecret,
 } from "../web/vault.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,8 +42,14 @@ cpSync(WEB, DIST, { recursive: true });
 writeFileSync(join(DIST, ".nojekyll"), "");
 mkdirSync(VAULT, { recursive: true });
 
-// 2. Key from the link key, new random salt each build.
-const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+// 2. Key from the link key. The salt is made once and kept: phones cache files for
+// ten minutes, and with a new salt an old file next to a new one wouldn't open.
+const SALTFILE = join(PRIVATE, "salt.txt");
+let salt;
+try { salt = base64ToBytes(readFileSync(SALTFILE, "utf8").trim()); } catch {
+  salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  writeFileSync(SALTFILE, bytesToBase64(salt) + "\n");
+}
 const key = await keyFromSecret(secret, salt);
 
 // 3. Photos: crop to a square (Python/Pillow), then encrypt each one.
