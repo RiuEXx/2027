@@ -254,7 +254,7 @@ function claim() {
   const year = el("p", "big year late", c.year);
   const whose = el("p", "whose");
   whose.setAttribute("aria-live", "polite");
-  const next = button("go late", c.button, () => show(list()));
+  const next = button("go late", c.button, () => show(letter()));
   s.append(el("p", "small", c.date), chat, year, whose, next);
   let live = true;
   s.addEventListener("leave", () => { live = false; });
@@ -279,31 +279,7 @@ function claim() {
   return s;
 }
 
-/* ---------- 6. the list ---------- */
-
-function list() {
-  const l = C.list;
-  const s = el("section", "scene day");
-  const ul = el("ul", "todo");
-  const soon = el("p", "soon");
-  soon.setAttribute("aria-live", "polite");
-  l.items.forEach((text, i) => {
-    const li = el("li");
-    const b = button("", null, () => {
-      soon.textContent = l.soon[i];
-      b.classList.remove("no");
-      void b.offsetWidth;
-      b.classList.add("no");
-    }, "nope");
-    b.append(el("i"), el("span", "", text));
-    li.append(b);
-    ul.append(li);
-  });
-  s.append(el("h1", "head", l.head), el("p", "lead", l.sub), ul, soon, button("go", l.button, () => show(letter())));
-  return s;
-}
-
-/* ---------- 7. the letter ---------- */
+/* ---------- 6. the letter ---------- */
 
 function letter() {
   const l = C.letter;
